@@ -67,7 +67,17 @@ class CheckoutForm(TailwindFormMixin, forms.Form):
 
 
 class OrderTrackingForm(forms.Form):
-    order_number = forms.CharField(max_length=30, label="Order number")
+    order_number = forms.CharField(
+        max_length=30,
+        label="Order number",
+        widget=forms.TextInput(
+            attrs={
+                "class": "w-full rounded-2xl border border-sky-200 bg-white py-3 pl-12 pr-4 text-base text-slate-800 shadow-sm placeholder:text-slate-400 transition focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-100",
+                "placeholder": "ORD-12345",
+                "autocomplete": "off",
+            }
+        ),
+    )
 
     def clean_order_number(self):
         return self.cleaned_data["order_number"].strip().upper()

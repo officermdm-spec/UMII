@@ -16,14 +16,26 @@ class Vendor(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    def __init__(self, *args, **kwargs):
+        if "name" in kwargs and "company_name" not in kwargs:
+            kwargs["company_name"] = kwargs.pop("name")
+        super().__init__(*args, **kwargs)
+
+    @property
+    def name(self):
+        return self.company_name
+
+    @name.setter
+    def name(self, value):
+        self.company_name = value
+
     class Meta:
-        ordering = ["company_name"] 
+        ordering = ["company_name"]
         indexes = [
-            models.Index(
-                fields=["company_name"]
-            ), 
+            models.Index(fields=["company_name"]),
             models.Index(fields=["city"]),
             models.Index(fields=["is_active"]),
         ]
+
     def __str__(self):
         return self.company_name

@@ -4,15 +4,32 @@
 {% block content %}
 <section class="mx-auto max-w-3xl">
   <p class="text-xs font-semibold uppercase tracking-[0.18em] text-brand-600">Order tracking</p>
-  <h1 class="mt-1 text-3xl font-bold tracking-tight">Track your order</h1>
+  <h1 class="mt-1 text-3xl font-bold tracking-tight text-slate-900">Track your order</h1>
   <p class="mt-2 text-sm text-slate-500">Enter the order number from your order confirmation.</p>
-  <form method="get" action="{% url 'orders_customer:track' %}" class="surface-card mt-6 flex flex-col gap-3 rounded-2xl p-5 sm:flex-row">
-    <div class="flex-1">
-      <label for="{{ form.order_number.id_for_label }}" class="text-sm font-semibold">Order number</label>
-      {{ form.order_number }}
-      {{ form.order_number.errors }}
+
+  <form method="get" action="{% url 'orders_customer:track' %}" class="mt-6 overflow-hidden rounded-3xl border border-sky-100 bg-white shadow-[0_12px_40px_rgba(14,30,60,0.08)] sm:p-2">
+    <div class="flex flex-col gap-3 bg-gradient-to-r from-sky-50 via-white to-brand-50 p-4 sm:flex-row sm:items-end sm:p-5">
+      <div class="flex-1">
+        <label for="{{ form.order_number.id_for_label }}" class="mb-2 block text-sm font-semibold text-slate-700">Order number</label>
+        <div class="relative">
+          <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-slate-400">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 7.5A2.5 2.5 0 0 1 9.5 5h5A2.5 2.5 0 0 1 17 7.5v9A2.5 2.5 0 0 1 14.5 19h-5A2.5 2.5 0 0 1 7 16.5v-9Zm2 2h6m-6 4h6"/>
+            </svg>
+          </span>
+          {{ form.order_number }}
+        </div>
+        {{ form.order_number.errors }}
+      </div>
+
+      <button class="inline-flex items-center justify-center gap-2 rounded-2xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-600/20 transition hover:bg-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-200">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="6"></circle>
+          <path d="M16 16l4 4"></path>
+        </svg>
+        Track order
+      </button>
     </div>
-    <button class="btn-primary self-end px-5 py-2.5 font-semibold">Track order</button>
   </form>
 
   {% if tracked_order %}
