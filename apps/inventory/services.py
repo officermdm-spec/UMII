@@ -21,6 +21,23 @@ class StockError(Exception):
     pass
 
 
+def product_ids_with_approved_grns(products):
+    product_ids = [product.pk for product in products]
+    if not product_ids:
+        return set()
+
+    from apps.purchases.models import GRN, GRNItem
+
+    return set(
+        GRNItem.objects.filter(
+            product_id__in=product_ids,
+            grn__status=GRN.Status.APPROVED,
+        )
+        .values_list("product_id", flat=True)
+        .distinct()
+    )
+
+
 def available_catalog_products(queryset):
     own_stock = (
         Inventory.objects.filter(product_id=OuterRef("pk"))

@@ -15,6 +15,8 @@ from apps.categories.models import Category
 from apps.inventory.models import Inventory
 from apps.inventory.services import available_stock, ensure_inventory, get_default_warehouse
 from apps.products.models import Brand, Product, ProductImage
+from apps.purchases.models import GRN, GRNItem
+from apps.purchases.services import approve_grn
 from apps.promotions.models import ProductOffer
 from apps.vendors.models import Vendor
 
@@ -130,6 +132,66 @@ class ProductVariantTests(TestCase):
         shop = self.client.get(reverse("store:product_list"))
         self.assertContains(shop, "Available Tee")
         self.assertNotContains(shop, "Sold Out Tee")
+
+    def test_customer_only_sees_and_can_add_sizes_with_approved_grns(self):
+        parent = Product.objects.create(
+            name="GRN Size Tee",
+            sku="GRN-SIZE-TEE",
+            selling_price=Decimal("1000.00"),
+            purchase_price=Decimal("500.00"),
+            category=self.category,
+            vendor=self.vendor,
+            size="S",
+        )
+        unreceived_size = Product.objects.create(
+            name=parent.name,
+            sku="GRN-SIZE-TEE-M",
+            selling_price=parent.selling_price,
+            purchase_price=parent.purchase_price,
+            category=self.category,
+            vendor=self.vendor,
+            variant_parent=parent,
+            size="M",
+        )
+        Inventory.objects.create(
+            product=parent,
+            warehouse=self.warehouse,
+            current_stock=2,
+        )
+        Inventory.objects.create(
+            product=unreceived_size,
+            warehouse=self.warehouse,
+            current_stock=2,
+        )
+        grn = GRN.objects.create(
+            vendor=self.vendor,
+            warehouse=self.warehouse,
+            received_by=self.staff,
+        )
+        GRNItem.objects.create(
+            grn=grn,
+            product=parent,
+            quantity=1,
+            purchase_rate=Decimal("500.00"),
+        )
+        approve_grn(grn, self.staff)
+
+        response = self.client.get(parent.get_absolute_url())
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [option.size for option in response.context["variant_options"]],
+            ["S"],
+        )
+
+        add_response = self.client.post(
+            reverse("orders_cart:add", args=[parent.pk]),
+            {"variant_id": unreceived_size.pk, "quantity": 1},
+        )
+        self.assertRedirects(add_response, parent.get_absolute_url())
+        self.assertEqual(
+            list(add_response.wsgi_request._messages)[0].message,
+            "Please select an available size.",
+        )
 
     def test_staff_can_create_product_with_size_variants(self):
         self.client.login(username="variant-staff", password="pass12345")
@@ -448,10 +510,22 @@ class ProductVariantTests(TestCase):
         record_stock_transaction(
             product=small,
             warehouse=self.warehouse,
-            quantity=4,
+            quantity=3,
             transaction_type=StockTransaction.Type.CORRECTION,
             reference="TEE-S-OPEN",
         )
+        grn = GRN.objects.create(
+            vendor=self.vendor,
+            warehouse=self.warehouse,
+            received_by=self.staff,
+        )
+        GRNItem.objects.create(
+            grn=grn,
+            product=small,
+            quantity=1,
+            purchase_rate=Decimal("500.00"),
+        )
+        approve_grn(grn, self.staff)
         out_of_stock = Product.objects.create(
             name=parent.name,
             sku="TEE-L",

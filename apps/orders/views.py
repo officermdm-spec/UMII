@@ -11,7 +11,7 @@ from apps.accounts.mixins import CustomerRequiredMixin, ModulePermissionMixin, S
 from apps.accounts.models import User
 from apps.accounts.permissions import MODULES
 from apps.customers.models import Address
-from apps.inventory.services import available_stock
+from apps.inventory.services import available_stock, product_ids_with_approved_grns
 from apps.orders.cart import add_to_cart, cart_summary, remove_from_cart, set_quantity
 from apps.orders.forms import (
     CheckoutForm,
@@ -52,10 +52,12 @@ class AddToCartView(View):
         variants = list(catalog_product.variants.filter(is_active=True))
         if catalog_product.has_variants:
             selected_id = request.POST.get("variant_id")
+            candidates = variants + ([catalog_product] if catalog_product.size else [])
+            approved_grn_product_ids = product_ids_with_approved_grns(candidates)
             options = [
                 option
-                for option in variants + ([catalog_product] if catalog_product.size else [])
-                if available_stock(option) > 0
+                for option in candidates
+                if option.pk in approved_grn_product_ids and available_stock(option) > 0
             ]
             selected = next(
                 (option for option in options if str(option.pk) == str(selected_id)),

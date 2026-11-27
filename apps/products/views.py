@@ -12,7 +12,10 @@ from django.views.generic import CreateView, DeleteView, DetailView, ListView, U
 from apps.accounts.mixins import ModulePermissionMixin, SafeDeleteMixin
 from apps.accounts.permissions import MODULES, has_module_permission
 from apps.categories.models import Category
-from apps.inventory.services import available_catalog_products
+from apps.inventory.services import (
+    available_catalog_products,
+    product_ids_with_approved_grns,
+)
 from apps.orders.models import Order, OrderItem
 from apps.products.barcode import (
     BarcodeLookupError,
@@ -635,13 +638,24 @@ class StoreProductDetailView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         product = self.object
+        variants = product._related_variants()
+        options = ([product] if product.size else []) + variants
+        approved_grn_product_ids = product_ids_with_approved_grns(options)
         child_variants = [
             variant
-            for variant in product._related_variants()
-            if variant.is_active and variant.get_available_stock() > 0
+            for variant in variants
+            if variant.is_active
+            and variant.pk in approved_grn_product_ids
+            and variant.get_available_stock() > 0
         ]
         context["variant_options"] = (
-            ([product] if product.size and product.get_available_stock() > 0 else [])
+            (
+                [product]
+                if product.size
+                and product.pk in approved_grn_product_ids
+                and product.get_available_stock() > 0
+                else []
+            )
             + child_variants
             if product.has_variants
             else []
