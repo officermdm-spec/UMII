@@ -106,6 +106,28 @@ class OrderIsolationTests(TestCase):
         response = self.client.get(reverse("orders_customer:invoice", args=[order.pk]))
         self.assertEqual(response.status_code, 404)
 
+    def test_customer_invoice_prints_two_a4_landscape_copies(self):
+        order = Order.objects.create(
+            customer=self.customer,
+            billing_full_name="Buyer",
+            billing_phone="03001230000",
+            billing_address="Street 1",
+            billing_city="Karachi",
+            shipping_full_name="Buyer",
+            shipping_phone="03001230000",
+            shipping_address="Street 1",
+            shipping_city="Karachi",
+            payment_method_code="cod",
+            invoice_number="INV-PRINT-1",
+        )
+        self.client.login(username="cust1", password="pass12345")
+
+        response = self.client.get(reverse("orders_customer:invoice", args=[order.pk]))
+
+        self.assertContains(response, "size: A4 landscape")
+        self.assertContains(response, "Customer Copy")
+        self.assertContains(response, "Office Copy")
+
     def test_cart_rejects_quantity_above_stock(self):
         self.client.login(username="cust1", password="pass12345")
         response = self.client.post(

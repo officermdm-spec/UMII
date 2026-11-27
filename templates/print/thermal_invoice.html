@@ -6,7 +6,7 @@
   <title>Invoice {{ invoice_number }}</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
-    @page { size: 80mm auto; margin: 2mm; }
+    @page { size: A4 landscape; margin: 5mm; }
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
@@ -15,78 +15,84 @@
       color: #000;
     }
     body {
-      font-family: "Courier New", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-family: Arial, Helvetica, sans-serif;
     }
     .sheet {
-      width: 72mm;
-      max-width: 72mm;
-      margin: 0 auto;
-      padding: 2mm 0 8mm;
-      font-size: 12px;
-      line-height: 1.35;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+      min-height: 200mm;
+    }
+    .invoice-copy {
+      min-width: 0;
+      padding: 4mm;
+      font-size: 9pt;
+      line-height: 1.2;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .invoice-copy + .invoice-copy {
+      border-left: 1px dashed #777;
     }
     .center { text-align: center; }
     .right { text-align: right; }
     h1 {
       margin: 0;
-      font-size: 16px;
+      font-size: 15pt;
       letter-spacing: 0.04em;
       text-transform: uppercase;
     }
-    .muted { font-size: 11px; }
+    .muted { font-size: 8pt; }
     .rule {
       border: 0;
       border-top: 1px dashed #000;
-      margin: 6px 0;
+      margin: 2mm 0;
     }
     .rule-solid {
       border: 0;
       border-top: 1px solid #000;
-      margin: 6px 0;
+      margin: 2mm 0;
     }
     table { width: 100%; border-collapse: collapse; }
-    th, td { padding: 2px 0; vertical-align: top; }
-    th { font-size: 10px; text-transform: uppercase; text-align: left; }
+    th, td { padding: 1mm 0; vertical-align: top; }
+    th { font-size: 8pt; text-transform: uppercase; text-align: left; }
     .qty, .amt { text-align: right; white-space: nowrap; }
     .items {
       width: 100%;
       table-layout: fixed;
       border-collapse: collapse;
     }
-    .items col.col-item { width: 48%; }
-    .items col.col-qty { width: 18%; }
-    .items col.col-amt { width: 34%; }
+    .items col.col-item { width: 58%; }
+    .items col.col-qty { width: 12%; }
+    .items col.col-amt { width: 30%; }
     .items th, .items td {
       vertical-align: top;
-      padding: 3px 0;
+      padding: 1mm 0;
     }
     .items th.item, .items td.item-name {
-      width: 48%;
+      width: 58%;
       text-align: left;
-      padding-right: 4px;
+      padding-right: 1mm;
       word-break: break-word;
     }
     .items th.qty, .items td.qty {
-      width: 18%;
-      min-width: 9mm;
+      width: 12%;
       text-align: center;
       white-space: nowrap;
-      padding-left: 3px;
-      padding-right: 4px;
+      padding: 1mm;
     }
     .items th.amt, .items td.amt {
-      width: 34%;
-      min-width: 18mm;
+      width: 30%;
       text-align: right;
       white-space: nowrap;
-      padding-left: 6px;
+      padding-left: 1mm;
     }
     .item-name { word-break: break-word; }
-    .totals td { padding-top: 3px; }
-    .grand { font-weight: 700; font-size: 13px; }
+    .totals td { padding-top: 1mm; }
+    .grand { font-weight: 700; font-size: 10pt; }
     .barcode {
-      margin-top: 8px;
-      letter-spacing: 0.18em;
+      margin-top: 2mm;
+      letter-spacing: 0.12em;
       font-weight: 700;
     }
     .no-print { margin: 12px auto; text-align: center; }
@@ -104,21 +110,25 @@
     .no-print a.ghost { background: #fff; color: #111; }
     @media print {
       .no-print { display: none !important; }
-      .sheet { width: 72mm; }
+      html, body { width: 287mm; }
+      .sheet { width: 287mm; min-height: 200mm; }
     }
   </style>
 </head>
 <body>
   <div class="no-print">
-    <button type="button" onclick="window.print()">Print / 3-inch thermal</button>
+    <button type="button" onclick="window.print()">Print A4 landscape (2 copies)</button>
     <a class="ghost" href="javascript:history.back()">Back</a>
   </div>
   <div class="sheet">
+    {% for copy_label in invoice_copy_labels %}
+    <section class="invoice-copy">
     <div class="center">
       <h1>{{ site_name }}</h1>
       {% if store_address %}<div class="muted">{{ store_address }}</div>{% endif %}
       {% if store_phone %}<div class="muted">Tel: {{ store_phone }}</div>{% endif %}
       <div class="muted">SALES INVOICE</div>
+      <div class="muted"><strong>{{ copy_label }}</strong></div>
     </div>
     <hr class="rule">
     <table>
@@ -173,6 +183,8 @@
     <div class="center barcode">{{ invoice_number }}</div>
     <p class="center muted">Thank you for shopping{% if site_name %} at {{ site_name }}{% endif %}.</p>
     <p class="center muted">Goods once sold are returnable as per store policy.</p>
+    </section>
+    {% endfor %}
   </div>
 </body>
 </html>

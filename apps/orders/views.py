@@ -384,6 +384,7 @@ class OrderInvoiceMixin:
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["invoice_number"] = self.object.invoice_number or "—"
+        context["invoice_copy_labels"] = ("Customer Copy", "Office Copy")
         return context
 
 

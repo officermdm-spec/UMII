@@ -15,6 +15,10 @@ class VendorForm(TailwindFormMixin, forms.ModelForm):
             "email",
             "address",
         ]
+        labels = {
+            "contact_person": "Contact Person Name",
+            "address": "Complete Address",
+        }
         widgets = {
             "address": forms.Textarea(attrs={"rows": 2}),
         }
