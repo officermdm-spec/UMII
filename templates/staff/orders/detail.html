@@ -47,7 +47,7 @@
   <form method="post" action="{% url 'orders_staff:status' order.pk %}" class="rounded-2xl border bg-white p-4 space-y-3">
     {% csrf_token %}
     <h2 class="font-semibold">Update order status</h2>
-    <p class="text-xs text-slate-500">Move the order through: Pending → Confirmed → Processing → Delivered. Customer can optionally mark it Received.</p>
+    <p class="text-xs text-slate-500">Move the order through: Pending → Confirmed → Processing → Delivered. Staff can cancel before delivery; customers can cancel while Pending. Customer can optionally mark it Received.</p>
     {% if can_update_status %}
       {{ status_form.status }}
       {{ status_form.note }}

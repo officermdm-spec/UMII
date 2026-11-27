@@ -40,6 +40,10 @@
     <div class="mt-4">
       {% include "components/order_status_tracker.html" with tracker=tracker %}
     </div>
+    {% if can_request_return %}
+      <a class="mt-4 inline-flex rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white"
+         href="{% url 'returns_customer:create' tracked_order.pk %}">Request return</a>
+    {% endif %}
     {% if needs_password_setup %}
       <p class="mt-4 text-sm text-slate-600">
         Your checkout email has a customer account, but it does not have a password yet.

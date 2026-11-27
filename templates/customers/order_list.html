@@ -4,7 +4,7 @@
 <h1 class="text-2xl font-semibold">Order history</h1>
 <div class="mt-4 overflow-x-auto rounded-2xl border bg-white">
   <table class="min-w-full text-sm">
-    <thead class="bg-slate-50 text-left"><tr><th class="px-4 py-3">Order</th><th class="px-4 py-3">Date</th><th class="px-4 py-3">Total</th><th class="px-4 py-3">You saved</th><th class="px-4 py-3">Order status</th></tr></thead>
+    <thead class="bg-slate-50 text-left"><tr><th class="px-4 py-3">Order</th><th class="px-4 py-3">Date</th><th class="px-4 py-3">Total</th><th class="px-4 py-3">You saved</th><th class="px-4 py-3">Order status</th><th class="px-4 py-3">Actions</th></tr></thead>
     <tbody>
       {% for order in orders %}
         <tr class="border-t">
@@ -13,9 +13,23 @@
           <td class="px-4 py-3">{{ currency }} {{ order.grand_total }}</td>
           <td class="px-4 py-3 text-emerald-700">{% if order.savings_amount %}{{ currency }} {{ order.savings_amount }}{% else %}—{% endif %}</td>
           <td class="px-4 py-3">{% include "components/order_status_cell.html" with order=order %}</td>
+          <td class="px-4 py-3">
+            {% if order.status == 'pending' %}
+              <form method="post" action="{% url 'orders_customer:cancel' order.pk %}">
+                {% csrf_token %}
+                <button class="text-red-600">Cancel order</button>
+              </form>
+            {% elif order.status == 'delivered' or order.status == 'received' %}
+              <a class="text-brand-700" href="{% url 'returns_customer:create' order.pk %}">Request return</a>
+            {% elif order.status == 'confirmed' or order.status == 'processing' or order.status == 'in_progress' or order.status == 'on_way' %}
+              <span class="text-xs text-slate-500">Contact staff to cancel</span>
+            {% else %}
+              <span class="text-slate-400">—</span>
+            {% endif %}
+          </td>
         </tr>
       {% empty %}
-        <tr><td class="px-4 py-6 text-slate-500" colspan="5">No orders yet.</td></tr>
+        <tr><td class="px-4 py-6 text-slate-500" colspan="6">No orders yet.</td></tr>
       {% endfor %}
     </tbody>
   </table>

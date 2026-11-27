@@ -349,6 +349,20 @@ class OrderStatusUpdateTests(TestCase):
         self.assertContains(history, "125")
         self.assertNotContains(history, "COD Pending")
 
+    def test_customer_order_history_shows_actions_for_order_status(self):
+        self.client.force_login(self.customer)
+        history = self.client.get(reverse("orders_customer:list"))
+        self.assertContains(history, reverse("orders_customer:cancel", args=[self.order.pk]))
+        self.assertContains(history, "Cancel order")
+        self.assertNotContains(history, "Request return")
+
+        self.order.status = Order.Status.DELIVERED
+        self.order.save(update_fields=["status"])
+        history = self.client.get(reverse("orders_customer:list"))
+        self.assertContains(history, reverse("returns_customer:create", args=[self.order.pk]))
+        self.assertContains(history, "Request return")
+        self.assertNotContains(history, reverse("orders_customer:cancel", args=[self.order.pk]))
+
     def test_customer_can_cancel_pending_order(self):
         self.client.login(username="buyer", password="pass12345")
         response = self.client.post(reverse("orders_customer:cancel", args=[self.order.pk]))
@@ -405,6 +419,17 @@ class OrderStatusUpdateTests(TestCase):
         self.assertContains(detail, "WhatsApp")
         self.assertNotContains(detail, "In Progress")
         self.assertNotContains(detail, "On Way")
+
+    def test_staff_can_cancel_confirmed_order(self):
+        change_order_status(self.order, Order.Status.CONFIRMED, user=self.staff)
+        self.client.login(username="ops", password="pass12345")
+        response = self.client.post(
+            reverse("orders_staff:status", args=[self.order.pk]),
+            {"status": Order.Status.CANCELLED, "note": "Cancelled by staff"},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.CANCELLED)
 
     def test_customer_can_optionally_mark_received(self):
         change_order_status(self.order, Order.Status.CONFIRMED, user=self.staff)

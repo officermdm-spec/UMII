@@ -261,6 +261,13 @@ class CustomerOrderTrackView(TemplateView):
             if order:
                 context["tracked_order"] = order
                 context["needs_password_setup"] = not order.customer.has_usable_password()
+                context["can_request_return"] = (
+                    order.status in {Order.Status.DELIVERED, Order.Status.RECEIVED}
+                    and (
+                        not self.request.user.is_authenticated
+                        or order.customer_id == self.request.user.pk
+                    )
+                )
                 tracker = build_order_tracker(order)
                 tracker["history"] = []
                 context["tracker"] = tracker
