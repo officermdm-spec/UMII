@@ -1,4 +1,4 @@
-"""Product photos keep a stable filename and can be found in main or gallery."""
+"""Catalog photos use persistent storage when configured, with a local fallback."""
 
 import os
 from pathlib import Path

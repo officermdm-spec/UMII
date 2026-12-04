@@ -1,12 +1,19 @@
 from django.db import models
 from django.utils.text import slugify
 
+from config.storage import product_image_storage
+
 
 class Category(models.Model):
     name = models.CharField(max_length=120)
     slug = models.SlugField(max_length=140, unique=True)
     description = models.TextField(blank=True)
-    image = models.ImageField(upload_to="categories/", blank=True, null=True)
+    image = models.ImageField(
+        upload_to="categories/",
+        storage=product_image_storage,
+        blank=True,
+        null=True,
+    )
     parent = models.ForeignKey(
         "self",
         on_delete=models.CASCADE,
